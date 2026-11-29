@@ -27,7 +27,9 @@ export function BookOpenOverlay() {
     const W = Math.min(220, vw * 0.42), H = W * 1.5;
     const closed = { left: (vw - W) / 2, top: (vh - H) / 2 - 24, width: W, height: H };
     const spread = { ...closed, left: vw / 2 - W * 0.08 }; // right page roughly centred, open cover to its left
-    const full = { left: 0, top: 0, width: vw, height: vh };
+    // Grow into the app's content column (max-w-xl = 576px): full screen on phones, a tall page on desktop.
+    const colW = Math.min(vw, 576);
+    const full = { left: (vw - colW) / 2, top: 0, width: colW, height: vh };
     const r = t.rect;
     const startTilt = t.fromSpine ? 78 : 0;
 

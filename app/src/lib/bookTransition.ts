@@ -1,5 +1,6 @@
 import { createStore } from './store';
 import type { Book } from './types';
+import { animationsOff } from './motion';
 
 export interface BookTransition {
   phase: 'idle' | 'opening' | 'closing';
@@ -12,7 +13,6 @@ export interface BookTransition {
 
 export const bookTransition = createStore<BookTransition>({ phase: 'idle', seq: 0 });
 
-const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Where we left the library, so closing a book lands back on the same shelf. */
 export function rememberLibraryScroll() {
@@ -28,7 +28,7 @@ export function takeLibraryScroll(): number {
  */
 export function openBook(book: Book, el: Element | null, fromSpine = false): boolean {
   rememberLibraryScroll();
-  if (reducedMotion() || !el) return false;
+  if (animationsOff() || !el) return false;
   if (book.coverUrl) { const img = new Image(); img.src = book.coverUrl; } // warm the cache for the flying cover
   const r = el.getBoundingClientRect();
   bookTransition.set({ phase: 'opening', book, fromSpine, rect: { left: r.left, top: r.top, width: r.width, height: r.height }, seq: bookTransition.get().seq + 1 });
@@ -37,7 +37,7 @@ export function openBook(book: Book, el: Element | null, fromSpine = false): boo
 
 /** Close the open book (reverse animation). Returns false if the caller should navigate itself. */
 export function closeBook(book: Book): boolean {
-  if (reducedMotion()) return false;
+  if (animationsOff()) return false;
   const prev = bookTransition.get();
   const sameBook = prev.book?.id === book.id;
   bookTransition.set({ phase: 'closing', book, rect: sameBook ? prev.rect : undefined, fromSpine: sameBook ? prev.fromSpine : false, seq: prev.seq + 1 });

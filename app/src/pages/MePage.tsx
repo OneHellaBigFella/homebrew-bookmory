@@ -6,6 +6,7 @@ import { syncNow, syncStatus } from '../lib/sync';
 import { db } from '../lib/db';
 import { getThemePref, setThemePref, type ThemePref } from '../lib/theme';
 import { toGoodreadsCsv, download } from '../lib/export';
+import { motionPref, setMotionPref, type MotionPref } from '../lib/motion';
 
 export function GoogleButton() {
   const { signInWithGoogle } = useAuth();
@@ -34,6 +35,8 @@ export default function MePage() {
   const sync = syncStatus.use();
   const [theme, setTheme] = useState<ThemePref>(getThemePref());
   const install = useInstallPrompt();
+  const { pref: motion } = motionPref.use();
+  const deviceReduces = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const exportAll = async (kind: 'csv' | 'json') => {
     const books = await db.books.filter((b) => !b.deleted).toArray();
@@ -92,6 +95,17 @@ export default function MePage() {
             </button>
           ))}
         </div>
+        <p className="font-medium mt-5 mb-3">Animations</p>
+        <div className="grid grid-cols-3 gap-2">
+          {(['system', 'on', 'off'] as MotionPref[]).map((m) => (
+            <button key={m} onClick={() => setMotionPref(m)} className={`chip justify-center ${motion === m ? 'chip-on' : ''}`}>
+              {m === 'system' ? 'Auto' : m === 'on' ? 'On' : 'Off'}
+            </button>
+          ))}
+        </div>
+        {motion === 'system' && deviceReduces && (
+          <p className="text-xs text-muted mt-2">Your device asks for reduced motion, so book animations are off. Choose <b>On</b> to use them anyway.</p>
+        )}
       </section>
 
       <section className="paper-card p-5 space-y-2">

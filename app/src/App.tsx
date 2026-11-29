@@ -3,6 +3,7 @@ import { Routes, Route, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import { TabBar } from './components/TabBar';
 import { BookOpenOverlay } from './components/BookOpenOverlay';
+import { motionPref, reducedMotionSetting } from './lib/motion';
 import LibraryPage from './pages/LibraryPage';
 
 const AddPage = lazy(() => import('./pages/AddPage'));
@@ -33,8 +34,9 @@ function Page({ children }: { children: React.ReactNode }) {
 
 export default function App() {
   const location = useLocation();
+  const { pref } = motionPref.use();
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion={reducedMotionSetting(pref)}>
       <AnimatePresence mode="wait" initial={false}>
         <Routes location={location} key={location.pathname}>
           <Route path="/" element={<Page><LibraryPage /></Page>} />
