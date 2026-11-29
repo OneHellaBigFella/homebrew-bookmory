@@ -1,6 +1,6 @@
 // Cloudflare Workers static-assets config: `npm run build` → `npx wrangler deploy` uploads dist/.
 {
-  "name": "owl-s-nest-book-log",
+  "name": "homebrew-bookmory",
   "compatibility_date": "2025-11-01",
   "assets": {
     "directory": "./dist",
