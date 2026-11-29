@@ -29,6 +29,7 @@ export function takeLibraryScroll(): number {
 export function openBook(book: Book, el: Element | null, fromSpine = false): boolean {
   rememberLibraryScroll();
   if (reducedMotion() || !el) return false;
+  if (book.coverUrl) { const img = new Image(); img.src = book.coverUrl; } // warm the cache for the flying cover
   const r = el.getBoundingClientRect();
   bookTransition.set({ phase: 'opening', book, fromSpine, rect: { left: r.left, top: r.top, width: r.width, height: r.height }, seq: bookTransition.get().seq + 1 });
   return true;

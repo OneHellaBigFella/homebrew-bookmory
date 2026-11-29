@@ -8,6 +8,7 @@ export function Cover({ book, className = '', large = false, eager = false }: { 
   const src = large ? book.coverUrl?.replace('-M.jpg', '-L.jpg') : book.coverUrl;
   if (src && !failed) {
     return <img data-cover src={src} alt={`Cover of ${book.title}`} loading={eager ? 'eager' : 'lazy'} onError={() => setFailed(true)}
+      style={{ backgroundColor: book.spineColor ?? fallbackSpine(book.title) }}
       className={`object-cover rounded-[3px_8px_8px_3px] shadow-[4px_6px_14px_-4px_rgba(0,0,0,.5)] bg-ink/10 ${className}`} />;
   }
   const bg = book.spineColor ?? fallbackSpine(book.title);

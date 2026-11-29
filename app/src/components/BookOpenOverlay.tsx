@@ -86,13 +86,13 @@ export function BookOpenOverlay() {
 
   const book = t.book;
   return (
-    <div ref={wrap} className="fixed inset-0 z-[60]" style={{ perspective: 1600, visibility: 'hidden', pointerEvents: 'none' }} aria-hidden>
+    <div ref={wrap} data-book-overlay className="fixed inset-0 z-[60]" style={{ perspective: 1600, visibility: 'hidden', pointerEvents: 'none' }} aria-hidden>
       <div ref={scope} className="absolute" style={{ transformStyle: 'preserve-3d', transformOrigin: 'left center', opacity: 0 }}>
         {/* The page block: cream paper with page edges along the fore-edge */}
         <div className="absolute inset-0 overflow-hidden bg-card" style={{ borderRadius: 'inherit', boxShadow: '6px 10px 30px -10px rgba(0,0,0,.6), inset -6px 0 0 -2px rgba(0,0,0,.06)',
           backgroundImage: 'linear-gradient(90deg, rgba(0,0,0,.14), rgba(0,0,0,0) 7%), repeating-linear-gradient(90deg, transparent 0 calc(100% - 6px), rgba(0,0,0,.07) calc(100% - 6px) calc(100% - 5px))' }}>
           {book && (
-            <div className="bo-text absolute inset-0 flex flex-col items-center justify-center text-center px-[12%] gap-2">
+            <div key={book.id} className="bo-text absolute inset-0 flex flex-col items-center justify-center text-center px-[12%] gap-2">
               <span className="text-gold text-lg">❦</span>
               <p className="font-serif font-semibold text-ink leading-tight" style={{ fontSize: 'clamp(12px, 4.2vw, 22px)' }}>{book.title}</p>
               <p className="text-muted text-[11px] italic">{book.authors[0]}</p>
@@ -102,7 +102,7 @@ export function BookOpenOverlay() {
         {/* The cover: front shows the book's cover, back is the inside endpaper */}
         <div className="bo-cover absolute inset-0" style={{ transformOrigin: 'left center', transformStyle: 'preserve-3d' }}>
           <div className="absolute inset-0" style={{ backfaceVisibility: 'hidden' }}>
-            {book && <Cover book={book} eager className="w-full h-full" />}
+            {book && <Cover key={book.id} book={book} eager className="w-full h-full" />}
           </div>
           <div className="absolute inset-0 rounded-[8px_3px_3px_8px]" style={{ transform: 'rotateY(180deg)', backfaceVisibility: 'hidden',
             background: `radial-gradient(circle at 30% 30%, rgba(255,255,255,.08) 0 2px, transparent 3px) 0 0/14px 14px, ${book?.spineColor ?? '#5b3a29'}`,
