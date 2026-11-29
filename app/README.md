@@ -48,6 +48,14 @@ npm test                     # importer tests
 - **Android (Chrome):** open the site → menu → *Install app* (or use the button on the **Me** tab).
 - **iPhone (Safari):** Share → *Add to Home Screen*.
 
+## Adding audiobooks and collections by store ID
+Paste any of these into the **Add** search box:
+- an **Audible** link or ASIN (`B0…`): title, authors, narrators, length, cover and series come from Audible's public catalogue (with Audnexus as a backup). Several regions are tried.
+- an **Apple Books** link (`books.apple.com/…/id123…`), or an ID (`id123…` or the bare number).
+- an **Amazon** link: Kindle ASINs aren't on Audible, so the title from the link is searched instead. Print-book ASINs are ISBN-10s and are looked up directly.
+
+The Worker (`app/worker/`) makes these lookups at `/api/lookup`, because Apple and Audible don't allow calls straight from a browser. It only accepts well-formed IDs and caches results for a day.
+
 ## Importing
 - **Goodreads:** My Books → Import and export → Export Library → upload the `.csv` on the Import screen.
 - **Bookmory:** export to Excel (`.xlsx`) and upload it. Read status, read dates (including several reading logs), ratings, comments, tags, collections, read time and purchases all come across.

@@ -1,10 +1,15 @@
-// Cloudflare Workers static-assets config: `npm run build` → `npx wrangler deploy` uploads dist/.
+// Cloudflare Worker: serves the built app from dist/ and answers /api/* lookups.
+// `npm run build` → `npx wrangler deploy`
 {
   "name": "homebrew-bookmory",
+  "main": "worker/index.ts",
   "compatibility_date": "2025-11-01",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     // Serve index.html for app routes like /book/123 (client-side routing).
-    "not_found_handling": "single-page-application"
+    "not_found_handling": "single-page-application",
+    // ...but let the Worker answer the API.
+    "run_worker_first": ["/api/*"]
   }
 }

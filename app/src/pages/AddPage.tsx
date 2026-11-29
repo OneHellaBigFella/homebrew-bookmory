@@ -7,7 +7,7 @@ import { spineColorFromCover } from '../lib/color';
 import { FORMATS, SHELVES, type BookCandidate, type Format, type Shelf } from '../lib/types';
 import { Cover } from '../components/Cover';
 import { Scanner } from '../components/Scanner';
-import { nowIso } from '../lib/util';
+import { nowIso, formatDuration } from '../lib/util';
 
 export default function AddPage() {
   const nav = useNavigate();
@@ -46,7 +46,7 @@ export default function AddPage() {
     <div>
       <h1 className="font-serif text-3xl pt-2 mb-4">Add a book</h1>
       <div className="flex gap-2 sticky top-0 z-10 py-2 -mx-4 px-4 bg-paper/80 backdrop-blur">
-        <input autoFocus className="input text-lg" placeholder="Title, author or ISBN" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search books" />
+        <input autoFocus className="input text-lg" placeholder="Title, author, ISBN, ASIN or link" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search books" />
         <button className="btn-ghost shrink-0" onClick={() => setScanning(true)} aria-label="Scan barcode">
           <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden><path d="M3 7V4h3M21 7V4h-3M3 17v3h3M21 17v3h-3M7 8v8M10 8v8M13 8v8M16 8v8" /></svg>
         </button>
@@ -63,7 +63,7 @@ export default function AddPage() {
               <div className="min-w-0">
                 <p className="font-serif font-semibold leading-snug">{r.title}</p>
                 <p className="text-sm text-muted truncate">{r.authors.join(', ')}</p>
-                <p className="text-xs text-muted">{[r.year, r.pages && `${r.pages} pages`].filter(Boolean).join(' · ')}</p>
+                <p className="text-xs text-muted">{[r.source === 'audible' ? '🎧 Audible' : r.source === 'apple' ? '📚 Apple Books' : null, r.year, r.pages && `${r.pages} pages`, r.durationSeconds && formatDuration(r.durationSeconds)].filter(Boolean).join(' · ')}</p>
               </div>
             </button>
           </motion.li>
@@ -74,7 +74,8 @@ export default function AddPage() {
       <p className="text-center text-sm text-muted mt-6">
         Can't find it? <button className="underline" onClick={() => setManual(true)}>Add it by hand</button> · <Link className="underline" to="/import">Import a library</Link>
       </p>
-      <p className="text-center text-[11px] text-muted/80 mt-3">Book data from Open Library and Google Books.</p>
+      <p className="text-center text-[11px] text-muted/80 mt-3">Tip: paste an Audible or Apple Books link, an ASIN (B0…) or an Apple Books ID to add audiobooks and collections.</p>
+      <p className="text-center text-[11px] text-muted/80 mt-1">Book data from Open Library, Google Books, Audible and Apple Books.</p>
 
       <AnimatePresence>
         {scanning && <Scanner onIsbn={onIsbn} onClose={() => setScanning(false)} />}
@@ -88,7 +89,7 @@ export default function AddPage() {
 
 function AddSheet({ candidate, manual, onClose, onAdded }: { candidate?: BookCandidate; manual: boolean; onClose: () => void; onAdded: () => void }) {
   const [shelf, setShelf] = useState<Shelf>('want');
-  const [format, setFormat] = useState<Format>('paperback');
+  const [format, setFormat] = useState<Format>(candidate?.formatHint ?? 'paperback');
   const [title, setTitle] = useState(candidate?.title ?? '');
   const [author, setAuthor] = useState(candidate?.authors.join(', ') ?? '');
   const [pages, setPages] = useState(candidate?.pages?.toString() ?? '');
@@ -103,12 +104,13 @@ function AddSheet({ candidate, manual, onClose, onAdded }: { candidate?: BookCan
     setBusy(true);
     const base = candidate ?? { title, authors: [], source: 'openlibrary' as const };
     const description = candidate ? await fetchDescription(candidate) : undefined;
-    const { source: _s, ...meta } = base as BookCandidate;
+    const { source: _s, durationSeconds, formatHint: _f, ...meta } = base as BookCandidate;
     let book = newBook({
       ...meta, title: title.trim() || base.title, authors: author.split(',').map((a) => a.trim()).filter(Boolean),
       pages: Number(pages) || undefined, description, formats: [format], dateAdded: nowIso(),
     });
     book = { ...book, ...shelfTransition(book, shelf, format) };
+    if (format === 'audiobook' && durationSeconds) book.reads = book.reads.map((r) => ({ ...r, totalSeconds: r.totalSeconds ?? durationSeconds }));
     if (book.coverUrl) book.spineColor = await spineColorFromCover(book.coverUrl);
     await saveBook(book);
     onAdded();

@@ -31,7 +31,12 @@ export function parseGoodreadsCsv(text: string): Draft[] {
   return data.filter((r) => r.Title).map((r) => {
     const d = blankDraft();
     d.source = 'goodreads';
-    d.title = r.Title.replace(/\s*\(([^)]*#\d+[^)]*)\)\s*$/, (_, series) => { d.tags.push(`series: ${series}`); return ''; }).trim();
+    d.title = r.Title.replace(/\s*\(([^)]*#[\d.]+[^)]*)\)\s*$/, (_, series: string) => {
+      d.tags.push(`series: ${series}`);
+      const m = series.match(/^(.*?),?\s*#([\d.]+)/);
+      d.series = m ? { name: m[1].trim(), number: m[2] } : { name: series };
+      return '';
+    }).trim();
     d.authors = [r.Author, ...(r['Additional Authors'] ?? '').split(',')].map((a) => a?.trim()).filter(Boolean) as string[];
     d.isbn10 = cleanIsbn(r.ISBN);
     d.isbn13 = cleanIsbn(r.ISBN13) ?? (d.isbn10 ? isbn10to13(d.isbn10) : undefined);

@@ -10,6 +10,8 @@ import { StarRating } from '../components/StarRating';
 import { Stamp } from '../components/Stamp';
 import { formatDuration, uid, nowIso } from '../lib/util';
 
+const audioLength = (b: Book) => b.reads.find((r) => r.totalSeconds)?.totalSeconds;
+
 const SHORT: Record<Book['shelf'], string> = { reading: 'Reading', want: 'To Read', read: 'Read', dnf: 'DNF' };
 
 export default function BookPage() {
@@ -40,7 +42,9 @@ export default function BookPage() {
           <h1 className="font-serif text-2xl leading-tight">{book.title}</h1>
           {book.subtitle && <p className="text-muted text-sm">{book.subtitle}</p>}
           <p className="mt-1">{book.authors.join(', ')}</p>
-          <p className="text-xs text-muted mt-1">{[book.year, book.pages && `${book.pages} pages`, book.publisher].filter(Boolean).join(' · ')}</p>
+          {book.narrators?.length ? <p className="text-xs text-muted">Narrated by {book.narrators.join(', ')}</p> : null}
+          {book.series ? <p className="text-xs text-accent mt-0.5">{book.series.name}{book.series.number ? ` · #${book.series.number}` : ''}</p> : null}
+          <p className="text-xs text-muted mt-1">{[book.year, book.pages && `${book.pages} pages`, audioLength(book) && formatDuration(audioLength(book)), book.publisher].filter(Boolean).join(' · ')}</p>
           <div className="mt-2"><StarRating value={book.rating} onChange={(v) => set({ rating: v })} size={24} /></div>
         </div>
       </motion.div>
@@ -95,6 +99,11 @@ export default function BookPage() {
             <BlurInput label="Pages" value={book.pages?.toString() ?? ''} onSave={(v) => set({ pages: Number(v) || undefined })} />
             <BlurInput label="Cover image URL" value={book.coverUrl ?? ''} onSave={(v) => set({ coverUrl: v || undefined, spineColor: undefined })} />
             <BlurInput label="ISBN-13" value={book.isbn13 ?? ''} onSave={(v) => set({ isbn13: v || undefined })} />
+            <BlurInput label="Narrators" value={book.narrators?.join(', ') ?? ''} onSave={(v) => set({ narrators: v ? v.split(',').map((x) => x.trim()).filter(Boolean) : undefined })} />
+            <div className="grid grid-cols-[1fr_5rem] gap-2">
+              <BlurInput label="Series" value={book.series?.name ?? ''} onSave={(v) => set({ series: v ? { name: v, number: book.series?.number } : undefined })} />
+              <BlurInput label="#" value={book.series?.number ?? ''} onSave={(v) => book.series && set({ series: { ...book.series, number: v || undefined } })} />
+            </div>
           </div>
         </details>
 

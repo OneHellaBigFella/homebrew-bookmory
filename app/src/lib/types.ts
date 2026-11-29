@@ -56,6 +56,10 @@ export interface Book {
   subjects?: string[];
   olWorkKey?: string;
   googleId?: string;
+  asin?: string;
+  appleId?: string;
+  narrators?: string[];
+  series?: { name: string; number?: string };
 
   shelf: Shelf;
   formats: Format[];
@@ -93,5 +97,11 @@ export interface BookCandidate {
   subjects?: string[];
   olWorkKey?: string;
   googleId?: string;
-  source: 'openlibrary' | 'google';
+  asin?: string;
+  appleId?: string;
+  narrators?: string[];
+  series?: { name: string; number?: string };
+  durationSeconds?: number;
+  formatHint?: 'audiobook' | 'ebook';
+  source: 'openlibrary' | 'google' | 'apple' | 'audible';
 }

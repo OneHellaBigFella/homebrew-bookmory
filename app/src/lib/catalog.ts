@@ -1,5 +1,6 @@
 import type { BookCandidate } from './types';
 import { cleanIsbn } from './util';
+import { parseIdentifier } from './identifiers';
 
 const OL = 'https://openlibrary.org';
 const cache = new Map<string, BookCandidate[]>();
@@ -55,10 +56,35 @@ export async function searchGoogle(q: string, signal?: AbortSignal): Promise<Boo
   });
 }
 
-/** Open Library first; Google Books fills in when OL is thin or down. */
+/** Apple Books / Audible lookups go through our Worker (those APIs don't allow browser calls). */
+export async function lookupStore(kind: 'apple' | 'asin', value: string, signal?: AbortSignal): Promise<BookCandidate | null> {
+  const res = await fetch(`/api/lookup?${kind}=${encodeURIComponent(value)}`, { signal });
+  if (!res.ok) return null;
+  const { result } = (await res.json()) as { result: BookCandidate | null };
+  return result ?? null;
+}
+
+/**
+ * Store IDs and links (Apple Books, Audible/Amazon ASIN) are looked up directly;
+ * everything else goes to Open Library first, with Google Books filling in.
+ */
 export async function searchBooks(q: string, signal?: AbortSignal): Promise<BookCandidate[]> {
   const key = q.trim().toLowerCase();
   if (cache.has(key)) return cache.get(key)!;
+  const ids = parseIdentifier(q);
+  const store = ids.find((i) => i.kind === 'apple' || i.kind === 'asin');
+  if (store && (store.kind === 'apple' || store.kind === 'asin')) {
+    let results: BookCandidate[] = [];
+    const hit = await lookupStore(store.kind, store.value, signal).catch((e) => { if ((e as Error).name === 'AbortError') throw e; return null; });
+    if (hit) results.push(hit);
+    // Kindle ASINs aren't on Audible: fall back to the title in the pasted link.
+    const hint = store.kind === 'asin' ? store.titleHint : undefined;
+    if (!hit && hint) results = await searchBooks(hint, signal);
+    cache.set(key, results);
+    return results;
+  }
+  const isbnId = ids.find((i) => i.kind === 'isbn');
+  if (isbnId) q = isbnId.value;
   let results: BookCandidate[] = [];
   try { results = await searchOpenLibrary(q, signal); } catch (e) { if ((e as Error).name === 'AbortError') throw e; }
   if (results.length < 3) {
