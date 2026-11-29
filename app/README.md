@@ -41,7 +41,7 @@ npm test                     # importer tests
 3. **Environment variables** (Production and Preview):
    - `VITE_SUPABASE_URL` = your project URL
    - `VITE_SUPABASE_ANON_KEY` = your anon key
-   - `NODE_VERSION` = `20`
+   - `NODE_VERSION` = `22` (wrangler needs Node 22+)
 4. Deploy. Pages serves `index.html` for every route automatically, so deep links like `/book/…` work.
 
 ## Install on a phone
