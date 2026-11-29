@@ -34,7 +34,7 @@ async function runSync() {
     const dirty = await db.books.where('dirty').equals(1).toArray();
     for (let i = 0; i < dirty.length; i += 200) {
       const chunk = dirty.slice(i, i + 200);
-      const { error } = await supabase.from('user_books').upsert(chunk.map((b) => toRow(b, userId)));
+      const { error } = await supabase.from('stacks_books').upsert(chunk.map((b) => toRow(b, userId)));
       if (error) throw error;
       await db.transaction('rw', db.books, async () => {
         for (const b of chunk) {
@@ -47,7 +47,7 @@ async function runSync() {
     // Pull remote changes since the last server cursor. Newest edit wins.
     let cursor = (await getMeta<string>('lastPull')) ?? '1970-01-01T00:00:00Z';
     for (;;) {
-      const { data, error } = await supabase.from('user_books').select('id, data, updated_at, synced_at')
+      const { data, error } = await supabase.from('stacks_books').select('id, data, updated_at, synced_at')
         .gt('synced_at', cursor).order('synced_at', { ascending: true }).limit(500);
       if (error) throw error;
       if (!data?.length) break;

@@ -107,11 +107,11 @@ export default function MePage() {
         <section className="paper-card p-5 space-y-2">
           <button className="btn-ghost w-full" onClick={async () => { await syncNow(); await signOut(); }}>Sign out</button>
           <button className="btn w-full text-accent bg-accent/10" onClick={async () => {
-            if (!confirm('Delete your account and all your cloud data? This cannot be undone.')) return;
-            const { error } = await supabase!.rpc('delete_me');
+            if (!confirm('Delete your Stacks profile, friends and all your synced books? This cannot be undone.')) return;
+            const { error } = await supabase!.rpc('stacks_delete_my_data');
             if (error) { alert(error.message); return; }
             await db.books.clear(); await db.meta.clear(); await signOut();
-          }}>Delete account</button>
+          }}>Delete my Stacks data</button>
         </section>
       )}
       <p className="text-center text-xs text-muted pb-4">Book data from Open Library and Google Books.</p>

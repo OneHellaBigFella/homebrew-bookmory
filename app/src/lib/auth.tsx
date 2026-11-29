@@ -21,8 +21,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const loadProfile = async (s: Session | null) => {
     if (!supabase || !s) { setProfile(null); return; }
-    const { data } = await supabase.from('profiles').select('*').eq('id', s.user.id).maybeSingle();
-    setProfile(data as Profile | null);
+    // Creates the Stacks profile on first sign-in (from the Google name/photo).
+    const { data, error } = await supabase.rpc('stacks_ensure_profile');
+    if (error) console.error('Could not load profile', error);
+    setProfile((data as Profile | null) ?? null);
   };
 
   useEffect(() => {

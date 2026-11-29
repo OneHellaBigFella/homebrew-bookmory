@@ -17,10 +17,10 @@ export default function FriendShelfPage() {
   useEffect(() => {
     if (!supabase || !username) return;
     (async () => {
-      const { data: p } = await supabase.from('profiles').select('*').eq('username', username).maybeSingle();
+      const { data: p } = await supabase.from('stacks_profiles').select('*').eq('username', username).maybeSingle();
       setProfile(p as Profile | null);
-      const { data } = await supabase.rpc('get_shelf', { p_username: username });
-      setBooks(((data ?? []) as { id: string; data: Book }[]).map((r) => ({ ...r.data, id: r.id, sessions: [] })));
+      const { data } = await supabase.rpc('stacks_get_shelf', { p_username: username });
+      setBooks(((data ?? []) as { book_id: string; data: Book }[]).map((r) => ({ ...r.data, id: r.book_id, sessions: [] })));
     })();
   }, [username]);
 

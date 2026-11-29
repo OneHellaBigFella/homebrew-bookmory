@@ -21,12 +21,12 @@ export default function FriendsPage() {
 
   const load = useCallback(async () => {
     if (!supabase || !me) return;
-    const { data } = await supabase.from('friendships').select('requester, addressee, status');
+    const { data } = await supabase.from('stacks_friendships').select('requester, addressee, status');
     const list = (data ?? []) as FriendRow[];
     setRows(list);
     const ids = [...new Set(list.flatMap((r) => [r.requester, r.addressee]).filter((x) => x !== me))];
     if (ids.length) {
-      const { data: ps } = await supabase.from('profiles').select('*').in('id', ids);
+      const { data: ps } = await supabase.from('stacks_profiles').select('*').in('id', ids);
       setPeople(Object.fromEntries((ps ?? []).map((p: Profile) => [p.id, p])));
     }
   }, [me]);
@@ -36,7 +36,7 @@ export default function FriendsPage() {
     if (!supabase || q.trim().length < 2) { setFound([]); return; }
     const t = setTimeout(async () => {
       const term = q.trim().replace(/[%_,()]/g, '');
-      const { data } = await supabase!.from('profiles').select('*').or(`username.ilike.%${term}%,display_name.ilike.%${term}%`).neq('id', me!).limit(10);
+      const { data } = await supabase!.from('stacks_profiles').select('*').or(`username.ilike.%${term}%,display_name.ilike.%${term}%`).neq('id', me!).limit(10);
       setFound((data ?? []) as Profile[]);
     }, 300);
     return () => clearTimeout(t);
@@ -54,11 +54,11 @@ export default function FriendsPage() {
     );
   }
 
-  const request = async (id: string) => { await supabase!.from('friendships').insert({ requester: me, addressee: id }); setQ(''); void load(); };
-  const accept = async (r: FriendRow) => { await supabase!.from('friendships').update({ status: 'accepted' }).match({ requester: r.requester, addressee: r.addressee }); void load(); };
-  const remove = async (r: FriendRow) => { await supabase!.from('friendships').delete().match({ requester: r.requester, addressee: r.addressee }); void load(); };
+  const request = async (id: string) => { await supabase!.from('stacks_friendships').insert({ requester: me, addressee: id }); setQ(''); void load(); };
+  const accept = async (r: FriendRow) => { await supabase!.from('stacks_friendships').update({ status: 'accepted' }).match({ requester: r.requester, addressee: r.addressee }); void load(); };
+  const remove = async (r: FriendRow) => { await supabase!.from('stacks_friendships').delete().match({ requester: r.requester, addressee: r.addressee }); void load(); };
   const saveProfile = async (patch: Partial<Profile>) => {
-    const { error } = await supabase!.from('profiles').update(patch).eq('id', me!);
+    const { error } = await supabase!.from('stacks_profiles').update(patch).eq('id', me!);
     setMsg(error ? (error.code === '23505' ? 'That username is taken.' : 'Usernames are 3–24 lowercase letters, numbers or _.') : 'Saved.');
     setTimeout(() => setMsg(undefined), 2500);
     if (!error) void refreshProfile();

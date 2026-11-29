@@ -19,10 +19,10 @@ npm test                     # importer tests
 
 ### 1. Supabase
 1. Create a project (or reuse an existing one).
-2. **SQL Editor** → paste and run `supabase/migrations/0001_init.sql`.
+2. **SQL Editor** → paste and run `supabase/migrations/0001_init.sql`. Everything it creates is prefixed `stacks_` and it adds no sign-up trigger, so it is safe in a project that already runs another app. It's also safe to run again.
 3. **Project Settings → API**: copy the *Project URL* and the *anon public* key.
 4. **Authentication → URL Configuration**:
-   - *Site URL*: your Cloudflare Pages URL, e.g. `https://stacks.pages.dev`
+   - *Site URL*: your Cloudflare Pages URL, e.g. `https://stacks.pages.dev`. **If the project also serves another app, leave its Site URL alone.** Stacks always sends its own return address, so adding it to Redirect URLs is enough.
    - *Redirect URLs*: add `https://stacks.pages.dev/**` and `http://localhost:5173/**`
 
 ### 2. Google sign-in
@@ -56,5 +56,5 @@ npm test                     # importer tests
 
 ## How data is stored
 - Everything is saved on the device first (IndexedDB), so the app works offline.
-- When you're signed in, changes sync to the `user_books` table. The newest edit wins.
-- Friends, and anyone at all if your profile is public, see your shelves through the `get_shelf` function. Private notes and reading sessions are stripped out.
+- When you're signed in, changes sync to the `stacks_books` table. The newest edit wins.
+- Friends, and anyone at all if your profile is public, see your shelves through the `stacks_get_shelf` function. Private notes and reading sessions are stripped out.
