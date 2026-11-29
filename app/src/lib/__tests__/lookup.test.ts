@@ -78,3 +78,38 @@ describe('store lookups', () => {
     expect((await handleLookup(new URL('https://x/api/lookup?asin=B000000000'), fakeFetch({}))).status).toBe(404);
   });
 });
+
+import { searchAudible, isSameBook } from '../../../worker/lookup';
+import { statsFor } from '../stats';
+import type { Book } from '../types';
+
+describe('Audible title search (for imported audiobook lengths)', () => {
+  const p = (title: string, author: string, mins = 600) => ({ asin: 'B0X', title, authors: [{ name: author }], runtime_length_min: mins });
+  it('matches the same book, ignoring subtitles, articles and case', () => {
+    expect(isSameBook(p('The Body Keeps the Score: Brain, Mind, and Body', 'Bessel van der Kolk'), 'Body Keeps the Score', 'Bessel van der Kolk')).toBe(true);
+    expect(isSameBook(p('Dune', 'Frank Herbert'), 'dune', 'F. Herbert')).toBe(true);
+  });
+  it('rejects different books or authors', () => {
+    expect(isSameBook(p('Dune Messiah', 'Frank Herbert'), 'Dune', 'Frank Herbert')).toBe(false);
+    expect(isSameBook(p('Dune', 'Someone Else'), 'Dune', 'Frank Herbert')).toBe(false);
+  });
+  it('picks the first matching product with a length', async () => {
+    const f = (async () => new Response(JSON.stringify({ products: [p('Dune Messiah', 'Frank Herbert'), p('Dune', 'Frank Herbert', 1263)] }))) as unknown as typeof fetch;
+    expect((await searchAudible('Dune', 'Frank Herbert', f))?.durationSeconds).toBe(1263 * 60);
+  });
+});
+
+describe('stats: hours listened', () => {
+  const base = (over: Partial<Book>): Book => ({ id: 'x', title: 't', authors: [], shelf: 'read', formats: ['audiobook'], tags: [], reads: [], sessions: [], quotes: [], dateAdded: '2025-01-01', updatedAt: '2025-01-01', ...over });
+  it('uses the book length when the read has none, and counts unknowns', () => {
+    const books = [
+      base({ durationSeconds: 3600, reads: [{ id: 'r', format: 'audiobook', status: 'finished', finishedAt: '2025-03-01' }] }),
+      base({ reads: [{ id: 'r', format: 'audiobook', status: 'finished', finishedAt: '2025-04-01', totalSeconds: 1800 }] }),
+      base({ reads: [{ id: 'r', format: 'audiobook', status: 'finished', finishedAt: '2025-05-01' }], pages: 300 }),
+    ];
+    const s = statsFor(books, 2025);
+    expect(s.audioSeconds).toBe(5400);
+    expect(s.audioMissing).toBe(1);
+    expect(s.pages).toBe(0);
+  });
+});

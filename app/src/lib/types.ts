@@ -60,6 +60,8 @@ export interface Book {
   appleId?: string;
   narrators?: string[];
   series?: { name: string; number?: string };
+  durationSeconds?: number; // audiobook length
+  audioCheckedAt?: string; // when we last looked for an audiobook length
 
   shelf: Shelf;
   formats: Format[];

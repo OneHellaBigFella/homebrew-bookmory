@@ -104,7 +104,8 @@ function AddSheet({ candidate, manual, onClose, onAdded }: { candidate?: BookCan
     setBusy(true);
     const base = candidate ?? { title, authors: [], source: 'openlibrary' as const };
     const description = candidate ? await fetchDescription(candidate) : undefined;
-    const { source: _s, durationSeconds, formatHint: _f, ...meta } = base as BookCandidate;
+    const { source: _s, formatHint: _f, ...meta } = base as BookCandidate;
+    const durationSeconds = (base as BookCandidate).durationSeconds;
     let book = newBook({
       ...meta, title: title.trim() || base.title, authors: author.split(',').map((a) => a.trim()).filter(Boolean),
       pages: Number(pages) || undefined, description, formats: [format], dateAdded: nowIso(),

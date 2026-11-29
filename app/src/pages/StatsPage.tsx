@@ -58,6 +58,7 @@ export default function StatsPage() {
           <motion.div key={label as string} className="paper-card p-4" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
             <p className="text-xs text-muted">{label}</p>
             <p className="font-serif text-2xl mt-1">{v}</p>
+            {label === 'Hours listened' && s.audioMissing > 0 && <p className="text-[11px] text-muted mt-1">{s.audioMissing} audiobook{s.audioMissing > 1 ? 's' : ''} without a length yet</p>}
           </motion.div>
         ))}
       </div>

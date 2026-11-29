@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { parseImportFile, draftToBook, type Draft } from '../lib/imports';
 import { db, dedupeKey } from '../lib/db';
-import { enrichLibrary } from '../lib/enrich';
+import { enrichLibrary, fillAudioLengths } from '../lib/enrich';
 import { scheduleSync } from '../lib/sync';
 import { SHELVES } from '../lib/types';
 import { Cover } from '../components/Cover';
@@ -52,7 +52,7 @@ export default function ImportPage() {
       }
     }
     scheduleSync(100);
-    void enrichLibrary();
+    void fillAudioLengths().then(() => enrichLibrary());
     nav('/');
   };
 

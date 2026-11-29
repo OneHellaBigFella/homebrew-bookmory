@@ -10,7 +10,7 @@ import { StarRating } from '../components/StarRating';
 import { Stamp } from '../components/Stamp';
 import { formatDuration, uid, nowIso } from '../lib/util';
 
-const audioLength = (b: Book) => b.reads.find((r) => r.totalSeconds)?.totalSeconds;
+const audioLength = (b: Book) => b.durationSeconds ?? b.reads.find((r) => r.totalSeconds)?.totalSeconds;
 
 const SHORT: Record<Book['shelf'], string> = { reading: 'Reading', want: 'To Read', read: 'Read', dnf: 'DNF' };
 
@@ -99,6 +99,7 @@ export default function BookPage() {
             <BlurInput label="Pages" value={book.pages?.toString() ?? ''} onSave={(v) => set({ pages: Number(v) || undefined })} />
             <BlurInput label="Cover image URL" value={book.coverUrl ?? ''} onSave={(v) => set({ coverUrl: v || undefined, spineColor: undefined })} />
             <BlurInput label="ISBN-13" value={book.isbn13 ?? ''} onSave={(v) => set({ isbn13: v || undefined })} />
+            <BlurInput label="Audiobook length (e.g. 22h 2m)" value={book.durationSeconds ? formatDuration(book.durationSeconds) : ''} onSave={(v) => { const m = v.match(/^(?:(\d+)\s*h)?\s*(?:(\d+)\s*m)?$/i); set({ durationSeconds: m && (m[1] || m[2]) ? (Number(m[1] ?? 0) * 60 + Number(m[2] ?? 0)) * 60 : undefined }); }} />
             <BlurInput label="Narrators" value={book.narrators?.join(', ') ?? ''} onSave={(v) => set({ narrators: v ? v.split(',').map((x) => x.trim()).filter(Boolean) : undefined })} />
             <div className="grid grid-cols-[1fr_5rem] gap-2">
               <BlurInput label="Series" value={book.series?.name ?? ''} onSave={(v) => set({ series: v ? { name: v, number: book.series?.number } : undefined })} />
@@ -131,7 +132,7 @@ function ProgressCard({ book, onFinish }: { book: Book; onFinish: () => void }) 
       {r.format === 'audiobook' ? (
         <div className="grid grid-cols-2 gap-3">
           <DurationInput label="Listened" seconds={r.progressSeconds} onChange={(s) => setRead({ progressSeconds: s })} />
-          <DurationInput label="Total length" seconds={r.totalSeconds} onChange={(s) => setRead({ totalSeconds: s })} />
+          <DurationInput label="Total length" seconds={r.totalSeconds ?? book.durationSeconds} onChange={(s) => { setRead({ totalSeconds: s }); updateBook(book.id, { durationSeconds: s }); }} />
         </div>
       ) : r.format === 'ebook' && !book.pages ? (
         <label className="block text-sm">Percent read

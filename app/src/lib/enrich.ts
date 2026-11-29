@@ -55,3 +55,32 @@ export async function fillSpineColors() {
     if (c) await db.books.update(b.id, { spineColor: c });
   }
 }
+
+/**
+ * Audiobooks imported without a length (Bookmory stores page counts for them):
+ * look the length up on Audible by title + author, through our Worker.
+ */
+export async function fillAudioLengths() {
+  if (!navigator.onLine) return;
+  const isAudio = (b: import('./types').Book) => b.formats.includes('audiobook') || b.reads.some((r) => r.format === 'audiobook');
+  const todo = await db.books.filter((b) => !b.deleted && isAudio(b) && !b.durationSeconds && !b.audioCheckedAt).toArray();
+  for (const b of todo) {
+    try {
+      const params = new URLSearchParams({ title: b.title });
+      if (b.authors[0]) params.set('author', b.authors[0]);
+      const res = await fetch(`/api/lookup?${params}`);
+      if (!res.ok && res.status !== 404) continue; // network/server trouble: try again next launch
+      const { result } = (await res.json()) as { result: import('./types').BookCandidate | null };
+      const patch: Partial<import('./types').Book> = { audioCheckedAt: nowIso() };
+      if (result?.durationSeconds) {
+        patch.durationSeconds = result.durationSeconds;
+        patch.reads = b.reads.map((r) => (r.format === 'audiobook' && !r.totalSeconds ? { ...r, totalSeconds: result.durationSeconds } : r));
+        if (!b.narrators?.length && result.narrators?.length) patch.narrators = result.narrators;
+        if (!b.asin && result.asin) patch.asin = result.asin;
+        if (!b.series && result.series) patch.series = result.series;
+      }
+      await updateBook(b.id, patch);
+    } catch { /* offline — try next launch */ }
+    await sleep(800);
+  }
+}

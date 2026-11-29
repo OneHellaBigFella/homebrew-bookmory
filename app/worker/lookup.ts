@@ -57,29 +57,62 @@ export async function lookupApple(id: string, f: Fetch = fetch): Promise<LookupR
   return null;
 }
 
+const AUDIBLE_GROUPS = 'contributors,media,product_desc,product_attrs,product_extended_attrs,series';
+
+function mapAudible(p: any): LookupResult {
+  const series = p.series?.[0];
+  return {
+    title: p.title,
+    subtitle: p.subtitle,
+    authors: names(p.authors),
+    narrators: names(p.narrators),
+    coverUrl: p.product_images?.['1024'] ?? p.product_images?.['500'],
+    description: stripHtml(p.publisher_summary ?? p.merchandising_summary),
+    publisher: p.publisher_name,
+    year: yearOf(p.release_date ?? p.issue_date),
+    durationSeconds: p.runtime_length_min ? p.runtime_length_min * 60 : undefined,
+    series: series?.title ? { name: series.title, number: series.sequence || undefined } : undefined,
+    formatHint: 'audiobook',
+    asin: p.asin,
+    source: 'audible',
+  };
+}
+
+export const norm = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/\(.*?\)|\[.*?\]/g, '').split(':')[0].replace(/^(the|a|an)\s+/, '').replace(/[^a-z0-9]+/g, ' ').trim();
+
+/** Is this Audible product the same book? Titles must match (ignoring subtitles); the author's surname must appear. */
+export function isSameBook(p: { title?: string; authors?: { name?: string }[] }, title: string, author?: string) {
+  const a = norm(p.title ?? ''), b = norm(title);
+  // Exact main-title match only: "Dune Messiah" must never count as "Dune".
+  // Trailing edition noise is ignored ("…: Third Edition", "(Unabridged)" are already stripped).
+  const clean = (t: string) => t.replace(/\s+(a novel|unabridged|abridged)$/, '');
+  if (!a || !b || clean(a) !== clean(b)) return false;
+  if (!author) return true;
+  const surname = norm(author).split(' ').pop()!;
+  return names(p.authors).some((n) => norm(n).includes(surname));
+}
+
+/** Find an audiobook by title/author (used to fill in lengths for imported audiobooks). */
+export async function searchAudible(title: string, author: string | undefined, f: Fetch = fetch): Promise<LookupResult | null> {
+  const params = new URLSearchParams({ title, num_results: '10', products_sort_by: 'Relevance', response_groups: AUDIBLE_GROUPS, image_sizes: '500,1024' });
+  if (author) params.set('author', author);
+  for (const tld of AUDIBLE_DOMAINS.slice(0, 4)) {
+    const res = await f(`https://api.audible.${tld}/1.0/catalog/products?${params}`, { headers: { accept: 'application/json' } });
+    if (!res.ok) continue;
+    const products = ((await res.json()) as { products?: any[] }).products ?? [];
+    const match = products.find((p) => p.runtime_length_min && isSameBook(p, title, author));
+    if (match) return mapAudible(match);
+  }
+  return null;
+}
+
 export async function lookupAudible(asin: string, f: Fetch = fetch): Promise<LookupResult | null> {
-  const groups = 'contributors,media,product_desc,product_attrs,product_extended_attrs,series';
   for (const tld of AUDIBLE_DOMAINS) {
-    const res = await f(`https://api.audible.${tld}/1.0/catalog/products/${asin}?response_groups=${groups}&image_sizes=500,1024`, { headers: { accept: 'application/json' } });
+    const res = await f(`https://api.audible.${tld}/1.0/catalog/products/${asin}?response_groups=${AUDIBLE_GROUPS}&image_sizes=500,1024`, { headers: { accept: 'application/json' } });
     if (!res.ok) continue;
     const p = ((await res.json()) as { product?: any }).product;
     if (!p?.title) continue;
-    const series = p.series?.[0];
-    return {
-      title: p.title,
-      subtitle: p.subtitle,
-      authors: names(p.authors),
-      narrators: names(p.narrators),
-      coverUrl: p.product_images?.['1024'] ?? p.product_images?.['500'],
-      description: stripHtml(p.publisher_summary ?? p.merchandising_summary),
-      publisher: p.publisher_name,
-      year: yearOf(p.release_date ?? p.issue_date),
-      durationSeconds: p.runtime_length_min ? p.runtime_length_min * 60 : undefined,
-      series: series?.title ? { name: series.title, number: series.sequence || undefined } : undefined,
-      formatHint: 'audiobook',
-      asin,
-      source: 'audible',
-    };
+    return { ...mapAudible(p), asin };
   }
   // Fallback: Audnexus, a community mirror of Audible metadata.
   try {
@@ -103,11 +136,14 @@ export async function lookupAudible(asin: string, f: Fetch = fetch): Promise<Loo
 export async function handleLookup(url: URL, f: Fetch = fetch): Promise<Response> {
   const apple = url.searchParams.get('apple');
   const asin = url.searchParams.get('asin')?.toUpperCase();
+  const title = url.searchParams.get('title')?.trim();
+  const author = url.searchParams.get('author')?.trim() || undefined;
   let result: LookupResult | null = null;
   try {
     if (apple && APPLE_ID.test(apple)) result = await lookupApple(apple, f);
     else if (asin && ASIN.test(asin)) result = await lookupAudible(asin, f);
-    else return Response.json({ error: 'Pass ?apple=<id> or ?asin=<ASIN>' }, { status: 400 });
+    else if (title && title.length <= 200 && (author?.length ?? 0) <= 120) result = await searchAudible(title, author, f);
+    else return Response.json({ error: 'Pass ?apple=<id>, ?asin=<ASIN> or ?title=…&author=…' }, { status: 400 });
   } catch {
     return Response.json({ error: 'Lookup failed' }, { status: 502 });
   }
