@@ -125,7 +125,21 @@ Row-level security: every user-owned table checks `user_id = auth.uid()`. `works
 - **Originality**: our own name, logo, artwork and layout. We don't use Bookmory's or Goodreads' branding.
 - **Privacy**: a short privacy policy, since anyone can sign up and we store emails.
 
-## 9. Open questions
+## 9. Decisions (Nov 2026)
+
+- Installable website (PWA) only, with no app-store build for now.
+- **Google sign-in only**, via Supabase Auth.
+- **Supabase** (existing account) for auth + Postgres, **Cloudflare Pages** for hosting. The app lives in `app/` in this repo.
+- Friends and public profiles: **yes**. Friends see shelves through a `get_shelf` function that hides private notes.
+- Bookmory export format confirmed: `.xlsx`, one sheet with a two-row header (group row: "Book information", "Reading log N", "Purchase records #N").
+- Sync is simplified to one JSON record per book with newest-edit-wins, instead of the normalised tables above.
+
+## 10. Status
+
+Done: milestones 1–7 (skeleton, lookup, local library, library UI, accounts + sync, import/export, stats).
+Remaining: deploy (needs Supabase + Cloudflare settings), real-device testing, a polish pass (milestone 8), custom shelves.
+
+## 11. Open questions (original)
 
 1. App name?
 2. Which sign-in options: email + Google + Apple, or fewer to start?

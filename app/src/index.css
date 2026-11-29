@@ -1,0 +1,93 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --paper: 244 234 216;
+  --card: 251 245 234;
+  --ink: 43 28 18;
+  --muted: 120 98 80;
+  --wood: 139 90 52;
+  --wood-dark: 92 56 30;
+  --accent: 140 46 38;
+  --gold: 196 156 84;
+  --wall: radial-gradient(ellipse at 50% -10%, rgba(255, 236, 200, 0.85), transparent 60%),
+    repeating-linear-gradient(90deg, rgba(120, 80, 40, 0.04) 0 2px, transparent 2px 22px), #efe2c9;
+  color-scheme: light;
+}
+
+:root[data-theme='night'] {
+  --paper: 28 20 15;
+  --card: 44 32 24;
+  --ink: 240 226 204;
+  --muted: 176 152 126;
+  --wood: 104 64 36;
+  --wood-dark: 58 34 18;
+  --accent: 214 120 82;
+  --gold: 222 182 106;
+  --wall: radial-gradient(ellipse at 50% -10%, rgba(255, 176, 84, 0.28), transparent 55%),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.12) 0 2px, transparent 2px 22px), #1d1510;
+  color-scheme: dark;
+}
+
+html, body, #root { min-height: 100%; }
+body {
+  @apply bg-paper text-ink font-sans antialiased;
+  background: var(--wall);
+  background-attachment: fixed;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+.font-serif { font-optical-sizing: auto; }
+
+/* Wooden shelf plank */
+.plank {
+  height: 18px;
+  background:
+    repeating-linear-gradient(92deg, rgba(0,0,0,.06) 0 1px, transparent 1px 9px),
+    linear-gradient(180deg, rgb(var(--wood)) 0%, rgb(var(--wood-dark)) 100%);
+  border-radius: 2px;
+  box-shadow: 0 10px 14px -6px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.18);
+}
+.shelf-back {
+  background:
+    linear-gradient(180deg, rgba(0,0,0,.22), rgba(0,0,0,.05) 30%, rgba(0,0,0,.12)),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.05) 0 1px, transparent 1px 14px),
+    rgb(var(--wood-dark));
+  box-shadow: inset 0 12px 18px -10px rgba(0,0,0,.6);
+}
+.brass {
+  background: linear-gradient(180deg, #e6c98a, #b08a44 60%, #8f6d31);
+  color: #3a2810;
+  box-shadow: 0 1px 2px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.5);
+}
+
+/* Book spine */
+.spine {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  background-image:
+    linear-gradient(90deg, rgba(0,0,0,.35) 0%, rgba(255,255,255,.12) 18%, rgba(255,255,255,0) 40%, rgba(0,0,0,.18) 85%, rgba(0,0,0,.4) 100%);
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.15), 2px 0 3px rgba(0,0,0,.25);
+}
+.spine-band { height: 3px; background: rgb(var(--gold) / .75); box-shadow: 0 1px 0 rgba(0,0,0,.3); }
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+.safe-bottom { padding-bottom: max(env(safe-area-inset-bottom), 0.5rem); }
+.safe-top { padding-top: env(safe-area-inset-top); }
+
+.paper-card {
+  @apply bg-card rounded-2xl;
+  box-shadow: 0 1px 0 rgba(255,255,255,.4) inset, 0 6px 20px -8px rgba(60,30,10,.35);
+}
+.input {
+  @apply w-full rounded-xl bg-paper/70 border border-ink/10 px-3 py-2 text-ink placeholder:text-muted/70 outline-none focus:border-accent/60 focus:ring-2 focus:ring-accent/20;
+}
+.btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 font-medium transition active:scale-[.97] disabled:opacity-50; }
+.btn-primary { @apply btn bg-accent text-white shadow-md; }
+.btn-ghost { @apply btn bg-ink/5 text-ink hover:bg-ink/10; }
+.chip { @apply inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm border border-ink/15 transition; }
+.chip-on { @apply bg-accent text-white border-accent; }
