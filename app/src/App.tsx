@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import { TabBar } from './components/TabBar';
+import { BookOpenOverlay } from './components/BookOpenOverlay';
 import LibraryPage from './pages/LibraryPage';
 
 const AddPage = lazy(() => import('./pages/AddPage'));
@@ -14,7 +15,8 @@ const MePage = lazy(() => import('./pages/MePage'));
 
 /** Pages turn like leaves of a book. */
 function Page({ children }: { children: React.ReactNode }) {
-  useEffect(() => { window.scrollTo(0, 0); }, []);
+  // The library restores its own scroll position (see LibraryPage).
+  useEffect(() => { if (location.pathname !== '/') window.scrollTo(0, 0); }, []);
   return (
     <motion.main
       initial={{ opacity: 0, rotateY: 8, x: 24 }}
@@ -47,6 +49,7 @@ export default function App() {
         </Routes>
       </AnimatePresence>
       <TabBar />
+      <BookOpenOverlay />
     </MotionConfig>
   );
 }

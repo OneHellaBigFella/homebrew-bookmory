@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useBooks } from '../lib/hooks';
@@ -9,6 +9,8 @@ import { Cover } from '../components/Cover';
 import { StarRating } from '../components/StarRating';
 import { normalize } from '../lib/util';
 import { enrichStatus } from '../lib/enrich';
+import { BookLink } from '../components/BookLink';
+import { takeLibraryScroll } from '../lib/bookTransition';
 
 type View = 'shelf' | 'grid' | 'list';
 type Sort = 'recent' | 'title' | 'author' | 'rating';
@@ -36,6 +38,15 @@ export default function LibraryPage() {
   const [q, setQ] = useState('');
   const [tag, setTag] = useState<string>();
   const enrich = enrichStatus.use();
+
+  // Come back to the same spot on the shelves after closing a book.
+  const restored = useRef(false);
+  useLayoutEffect(() => {
+    if (!books || restored.current) return;
+    restored.current = true;
+    const y = takeLibraryScroll();
+    window.scrollTo(0, y);
+  }, [books]);
 
   const filtered = useMemo(() => {
     let list = books ?? [];
@@ -121,10 +132,10 @@ export default function LibraryPage() {
             <div className="grid grid-cols-3 sm:grid-cols-4 gap-x-3 gap-y-5">
               {filtered.map((b, i) => (
                 <motion.div key={b.id} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: Math.min(i, 20) * 0.02 }}>
-                  <Link to={`/book/${b.id}`} className="block">
+                  <BookLink book={b} className="block">
                     <Cover book={b} className="w-full aspect-[2/3]" />
                     <p className="text-xs mt-1.5 font-medium line-clamp-2">{b.title}</p>
-                  </Link>
+                  </BookLink>
                 </motion.div>
               ))}
             </div>
@@ -133,14 +144,14 @@ export default function LibraryPage() {
             <ul className="paper-card divide-y divide-ink/10">
               {filtered.map((b) => (
                 <li key={b.id}>
-                  <Link to={`/book/${b.id}`} className="flex items-center gap-3 p-3">
+                  <BookLink book={b} className="flex items-center gap-3 p-3">
                     <Cover book={b} className="w-10 h-[60px] shrink-0" />
                     <div className="min-w-0 flex-1">
                       <p className="font-medium truncate">{b.title}</p>
                       <p className="text-xs text-muted truncate">{b.authors.join(', ')} · {SHELVES.find((s) => s.id === b.shelf)?.label}</p>
                     </div>
                     {b.rating ? <StarRating value={b.rating} size={14} /> : null}
-                  </Link>
+                  </BookLink>
                 </li>
               ))}
             </ul>

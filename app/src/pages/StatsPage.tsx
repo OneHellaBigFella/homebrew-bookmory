@@ -5,7 +5,7 @@ import { statsFor, yearsWithReads } from '../lib/stats';
 import { FORMATS } from '../lib/types';
 import { formatDuration } from '../lib/util';
 import { Cover } from '../components/Cover';
-import { Link } from 'react-router-dom';
+import { BookLink } from '../components/BookLink';
 
 const MONTHS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
 
@@ -104,7 +104,7 @@ export default function StatsPage() {
         <section className="mb-4">
           <h2 className="font-serif text-lg mb-3">Finished {year === 'all' ? 'ever' : `in ${year}`}</h2>
           <div className="grid grid-cols-4 gap-2">
-            {s.finished.slice(0, 40).map((b) => <Link key={b.id} to={`/book/${b.id}`}><Cover book={b} className="w-full aspect-[2/3]" /></Link>)}
+            {s.finished.slice(0, 40).map((b) => <BookLink key={b.id} book={b}><Cover book={b} className="w-full aspect-[2/3]" /></BookLink>)}
           </div>
         </section>
       )}

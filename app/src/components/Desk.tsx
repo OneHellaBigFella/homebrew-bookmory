@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
+import { BookLink } from './BookLink';
 import type { Book } from '../lib/types';
 import { Cover } from './Cover';
 import { activeRead, progressOf } from '../lib/progress';
@@ -17,7 +17,7 @@ export function Desk({ books }: { books: Book[] }) {
           const r = activeRead(b);
           return (
             <motion.div key={b.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }} className="snap-start shrink-0">
-              <Link to={`/book/${b.id}`} className="paper-card flex gap-3 p-3 w-[270px] relative overflow-hidden">
+              <BookLink book={b} className="paper-card flex gap-3 p-3 w-[270px] relative overflow-hidden">
                 <motion.div whileHover={{ rotate: -3, y: -2 }} className="relative">
                   <Cover book={b} className="w-[70px] h-[104px]" />
                   <span className="absolute -top-1 right-2 w-3 bg-accent shadow" style={{ height: 18 + p * 70, clipPath: 'polygon(0 0,100% 0,100% 100%,50% 85%,0 100%)' }} aria-hidden />
@@ -33,7 +33,7 @@ export function Desk({ books }: { books: Book[] }) {
                     <p className="text-[11px] text-muted mt-1">{Math.round(p * 100)}%</p>
                   </div>
                 </div>
-              </Link>
+              </BookLink>
             </motion.div>
           );
         })}

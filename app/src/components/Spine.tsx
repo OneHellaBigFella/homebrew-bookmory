@@ -1,9 +1,10 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { motion, useAnimationControls } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import type { Book } from '../lib/types';
 import { fallbackSpine, hashString } from '../lib/util';
 import { progressOf } from '../lib/progress';
+import { openBook } from '../lib/bookTransition';
 
 export function spineSize(book: Pick<Book, 'title' | 'pages'>) {
   const h = hashString(book.title);
@@ -15,6 +16,7 @@ export function spineSize(book: Pick<Book, 'title' | 'pages'>) {
 /** One book standing on a shelf. Tapping pulls it out, tilts it toward you, then opens it. */
 export function Spine({ book, readOnly, onOpen }: { book: Book; readOnly?: boolean; onOpen?: (b: Book) => void }) {
   const nav = useNavigate();
+  const ref = useRef<HTMLButtonElement>(null);
   const controls = useAnimationControls();
   const { width, height } = spineSize(book);
   const color = book.spineColor ?? fallbackSpine(book.title);
@@ -26,13 +28,20 @@ export function Spine({ book, readOnly, onOpen }: { book: Book; readOnly?: boole
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const open = async () => {
-    await controls.start({ y: -26, rotateY: -32, scale: 1.08, transition: { duration: 0.22, ease: 'easeOut' } });
-    if (onOpen) { onOpen(book); controls.start({ y: 0, rotateY: 0, scale: 1 }); }
-    else if (!readOnly) nav(`/book/${book.id}`);
+    if (onOpen) {
+      await controls.start({ y: -26, rotateY: -32, scale: 1.08, transition: { duration: 0.22, ease: 'easeOut' } });
+      onOpen(book); controls.start({ y: 0, rotateY: 0, scale: 1 });
+      return;
+    }
+    if (readOnly) return;
+    await controls.start({ y: -16, transition: { duration: 0.12, ease: 'easeOut' } });
+    if (!openBook(book, ref.current, true)) nav(`/book/${book.id}`);
+    setTimeout(() => controls.start({ y: 0, transition: { duration: 0 } }), 400);
   };
 
   return (
     <motion.button
+      ref={ref}
       layout
       type="button"
       onClick={open}

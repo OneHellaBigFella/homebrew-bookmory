@@ -8,6 +8,7 @@ import { activeRead, progressOf } from '../lib/progress';
 import { Cover } from '../components/Cover';
 import { StarRating } from '../components/StarRating';
 import { Stamp } from '../components/Stamp';
+import { closeBook } from '../lib/bookTransition';
 import { formatDuration, uid, nowIso } from '../lib/util';
 
 const audioLength = (b: Book) => b.durationSeconds ?? b.reads.find((r) => r.totalSeconds)?.totalSeconds;
@@ -32,11 +33,10 @@ export default function BookPage() {
   return (
     <div className="pb-6" style={{ perspective: 1200 }}>
       <Stamp show={stamp} text={new Date().toLocaleDateString(undefined, { month: 'short', year: 'numeric' })} />
-      <button onClick={() => nav(-1)} className="text-sm text-muted py-2 flex items-center gap-1" aria-label="Back">‹ Back</button>
+      <button onClick={() => { if (!closeBook(book)) nav(-1); }} className="text-sm text-muted py-2 flex items-center gap-1" aria-label="Back">‹ Back</button>
 
-      {/* The book swings open from its spine */}
-      <motion.div className="flex gap-5 items-end" initial={{ rotateY: -75, opacity: 0, x: -30 }} animate={{ rotateY: 0, opacity: 1, x: 0 }}
-        transition={{ type: 'spring', stiffness: 120, damping: 16 }} style={{ transformOrigin: 'left center' }}>
+      {/* The opening transition happens in BookOpenOverlay; the page itself just settles in. */}
+      <motion.div className="flex gap-5 items-end" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: 0.1 }}>
         <Cover book={book} large className="w-32 h-48 shrink-0" />
         <div className="min-w-0 pb-1">
           <h1 className="font-serif text-2xl leading-tight">{book.title}</h1>
