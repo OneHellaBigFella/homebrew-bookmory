@@ -1,0 +1,10 @@
+// Cloudflare Workers static-assets config: `npm run build` → `npx wrangler deploy` uploads dist/.
+{
+  "name": "owl-s-nest-book-log",
+  "compatibility_date": "2025-11-01",
+  "assets": {
+    "directory": "./dist",
+    // Serve index.html for app routes like /book/123 (client-side routing).
+    "not_found_handling": "single-page-application"
+  }
+}
