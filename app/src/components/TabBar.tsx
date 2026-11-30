@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 
 const tabs = [
   { to: '/', label: 'Library', icon: (a: boolean) => <path d="M4 4h3v16H4zM9 4h3v16H9zM14.5 4.5l2.9-.8 4 15.4-2.9.8z" fill={a ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /> },
-  { to: '/stats', label: 'Stats', icon: (a: boolean) => <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" stroke="currentColor" strokeWidth={a ? 2.4 : 1.6} strokeLinecap="round" /> },
+  { to: '/stats', label: 'Insights', icon: (a: boolean) => <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" stroke="currentColor" strokeWidth={a ? 2.4 : 1.6} strokeLinecap="round" /> },
   { to: '/add', label: 'Add', center: true, icon: (_a: boolean) => <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /> },
   { to: '/friends', label: 'Friends', icon: (a: boolean) => <g fill={a ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.6"><circle cx="9" cy="8" r="3.2" /><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6" /><circle cx="17" cy="9" r="2.4" /><path d="M16 14.2c2.8.2 5 2.5 5 5.8" /></g> },
   { to: '/me', label: 'Me', icon: (a: boolean) => <g fill={a ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8" /></g> },

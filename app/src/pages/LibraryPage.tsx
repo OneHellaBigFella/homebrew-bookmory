@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import { hasCanonTag, canonTag, isSeriesTag } from '../lib/tags';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useBooks } from '../lib/hooks';
 import { SHELVES, type Book } from '../lib/types';
@@ -35,8 +36,9 @@ export default function LibraryPage() {
   const books = useBooks();
   const [view, setView] = useState<View>(() => load('view', 'shelf'));
   const [sort, setSort] = useState<Sort>(() => load('sort', 'recent'));
-  const [q, setQ] = useState('');
-  const [tag, setTag] = useState<string>();
+  const [params] = useSearchParams();
+  const [q, setQ] = useState(params.get('q') ?? '');
+  const [tag, setTag] = useState<string | undefined>(params.get('tag') ?? undefined);
   const enrich = enrichStatus.use();
 
   // Come back to the same spot on the shelves after closing a book.
@@ -51,15 +53,16 @@ export default function LibraryPage() {
   const filtered = useMemo(() => {
     let list = books ?? [];
     if (q) { const n = normalize(q); list = list.filter((b) => normalize(`${b.title} ${b.authors.join(' ')} ${b.tags.join(' ')}`).includes(n)); }
-    if (tag) list = list.filter((b) => b.tags.includes(tag));
+    if (tag) list = list.filter((b) => hasCanonTag(b.tags, tag));
     return sortBooks(list, sort);
   }, [books, q, sort, tag]);
 
   const topTags = useMemo(() => {
     const c = new Map<string, number>();
-    (books ?? []).forEach((b) => b.tags.forEach((t) => c.set(t, (c.get(t) ?? 0) + 1)));
-    return [...c.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([t]) => t);
-  }, [books]);
+    (books ?? []).forEach((b) => new Set(b.tags.filter((t) => !isSeriesTag(t)).map(canonTag)).forEach((t) => c.set(t, (c.get(t) ?? 0) + 1)));
+    const top = [...c.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([t]) => t);
+    return tag && !top.includes(tag) ? [tag, ...top] : top; // a tag you arrived with stays visible
+  }, [books, tag]);
 
   if (!books) return null;
 

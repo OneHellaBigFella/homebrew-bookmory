@@ -19,7 +19,8 @@ export function yearsWithReads(books: Book[]) {
 }
 
 export function statsFor(books: Book[], year: number | 'all'): YearStats {
-  const inYear = (d?: string) => !!d && (year === 'all' || d.startsWith(String(year)));
+  // All-time counts undated finished reads too (e.g. Goodreads rows without a "Date Read").
+  const inYear = (d?: string) => year === 'all' || (!!d && d.startsWith(String(year)));
   const finished: Book[] = [];
   const byMonth = Array(12).fill(0);
   const byFormat: Record<Format, number> = { hardcover: 0, paperback: 0, ebook: 0, audiobook: 0 };
@@ -29,7 +30,7 @@ export function statsFor(books: Book[], year: number | 'all'): YearStats {
     const reads = b.reads.filter((r) => r.status === 'finished' && inYear(r.finishedAt));
     if (reads.length) finished.push(b);
     for (const r of reads) {
-      byMonth[Number(r.finishedAt!.slice(5, 7)) - 1]++;
+      if (r.finishedAt) byMonth[Number(r.finishedAt.slice(5, 7)) - 1]++;
       byFormat[r.format]++;
       if (r.format === 'audiobook') {
         const len = r.totalSeconds ?? b.durationSeconds;

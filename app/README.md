@@ -56,6 +56,9 @@ Paste any of these into the **Add** search box:
 
 The Worker (`app/worker/`) makes these lookups at `/api/lookup`, because Apple and Audible don't allow calls straight from a browser. It only accepts well-formed IDs and caches results for a day.
 
+## Insights tab
+The dashboard (`src/pages/StatsPage.tsx`, maths in `src/lib/insights.ts`) works for All time or any single year: top authors, most-read / most-dropped / best-rated genres, fiction vs non-fiction, reading pace by format, rating spread, reading rhythm (per year, per month, heatmap), longest / shortest books and decades read, plus plain-English highlights. Genres come from your tags, cleaned up in `src/lib/tags.ts` (so "Nonfiction" and "Non-Fiction" count as one, and tags like "Audiobook" or "paused" are ignored). Tapping an author or genre opens the matching books in the Library.
+
 ## Importing
 - **Goodreads:** My Books → Import and export → Export Library → upload the `.csv` on the Import screen.
 - **Bookmory:** export to Excel (`.xlsx`) and upload it. Read status, read dates (including several reading logs), ratings, comments, tags, collections, read time and purchases all come across.
